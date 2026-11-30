@@ -11,6 +11,9 @@
     <name>HelloWorld</name>
 
     <properties>
+        <!-- Compiling -->
+        <java.version>21</java.version>
+
         <!-- Linting & Formatting -->
         <spotless-maven-plugin.version>3.5.1</spotless-maven-plugin.version>
         <itm-java-codeformat.version>1.0.10</itm-java-codeformat.version>
