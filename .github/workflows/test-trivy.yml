@@ -51,7 +51,28 @@ jobs:
             }
           }
           EOF
-          npm --prefix "$fixture_path" install --package-lock-only --ignore-scripts --no-audit --no-fund
+          cat > "$fixture_path/package-lock.json" <<'EOF'      
+          {
+            "name": "trivy-test-fixture",
+            "version": "1.0.0",
+            "lockfileVersion": 3,
+            "requires": true,
+            "packages": {
+              "": {
+                "name": "trivy-test-fixture",
+                "version": "1.0.0",
+                "dependencies": {
+                  "lodash": "4.17.20"
+                }
+              },
+              "node_modules/lodash": {
+                "version": "4.17.20",
+                "integrity": "sha512-PlhdFcillOINfeV7Ni6oF1TAEayyZBoZ8bcshTHqOYJYlrqzRK5hagpagky5o4HfCzzd1TRkXPMFq6cKk9rGmA==",
+                "license": "MIT"
+              }
+            }
+          }
+          EOF
       - name: Scan test fixture
         id: trivy
         uses: ./action-templates/actions/action-trivy
