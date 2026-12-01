@@ -57,11 +57,16 @@ jobs:
             exit 1
           fi
 
-          expected_cyclone_artifact_id=$(gh api --paginate \
-            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
-            --jq '.artifacts[] | select(.name == "application.cdx.json" and .expired == false) | .id')
-          if [[ -z "$expected_cyclone_artifact_id" || "$CYCLONE_ARTIFACT_ID" != "$expected_cyclone_artifact_id" ]]; then
-            echo "::error::Unexpected cyclone-artifact-id: '$CYCLONE_ARTIFACT_ID' (expected '$expected_cyclone_artifact_id')"
+          if [[ -z "$CYCLONE_ARTIFACT_ID" ]] || ! gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" |
+            jq -e --arg id "$CYCLONE_ARTIFACT_ID" '
+              any(.[] | .artifacts[];
+                (.id | tostring) == $id
+                and .name == "application.cdx.json"
+                and .expired == false
+              )
+            ' > /dev/null; then
+            echo "::error::SBOM artifact '$CYCLONE_ARTIFACT_ID' not found in this workflow run"
             exit 1
           fi
   test-action-maven-build-with-input-java-version:
@@ -99,10 +104,15 @@ jobs:
             exit 1
           fi
 
-          expected_cyclone_artifact_id=$(gh api --paginate \
-            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
-            --jq '.artifacts[] | select(.name == "application.cdx.json" and .expired == false) | .id')
-          if [[ -z "$expected_cyclone_artifact_id" || "$CYCLONE_ARTIFACT_ID" != "$expected_cyclone_artifact_id" ]]; then
-            echo "::error::Unexpected cyclone-artifact-id: '$CYCLONE_ARTIFACT_ID' (expected '$expected_cyclone_artifact_id')"
+          if [[ -z "$CYCLONE_ARTIFACT_ID" ]] || ! gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" |
+            jq -e --arg id "$CYCLONE_ARTIFACT_ID" '
+              any(.[] | .artifacts[];
+                (.id | tostring) == $id
+                and .name == "application.cdx.json"
+                and .expired == false
+              )
+            ' > /dev/null; then
+            echo "::error::SBOM artifact '$CYCLONE_ARTIFACT_ID' not found in this workflow run"
             exit 1
           fi
