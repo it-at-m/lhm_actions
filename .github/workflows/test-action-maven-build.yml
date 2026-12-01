@@ -64,3 +64,45 @@ jobs:
             echo "::error::Unexpected cyclone-artifact-id: '$CYCLONE_ARTIFACT_ID' (expected '$expected_cyclone_artifact_id')"
             exit 1
           fi
+  test-action-maven-build-with-input-java-version:
+    if: (github.event_name == 'push' || github.event_name == 'pull_request' || github.event.review.state == 'approved')
+    name: test-action-maven-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout-local-actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./action-templates/actions/action-maven-build
+        id: maven-build
+        with:
+          app-path: __tests__/maven-helloworld
+          java-version: "21"
+      - name: Verify Maven build outputs
+        shell: bash
+        env:
+          ARTIFACT_NAME: ${{ steps.maven-build.outputs.artifact-name }}
+          EXPECTED_ARTIFACT_NAME: ${{ hashFiles('__tests__/maven-helloworld/pom.xml') }}
+          CYCLONE_ARTIFACT_ID: ${{ steps.maven-build.outputs.cyclone-artifact-id }}
+          SBOM_PATH: ${{ steps.maven-build.outputs.sbom-path }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -z "$EXPECTED_ARTIFACT_NAME" || "$ARTIFACT_NAME" != "$EXPECTED_ARTIFACT_NAME" ]]; then
+            echo "::error::Unexpected artifact-name: '$ARTIFACT_NAME' (expected '$EXPECTED_ARTIFACT_NAME')"
+            exit 1
+          fi
+
+          expected_sbom_path="__tests__/maven-helloworld/target/classes/META-INF/sbom/application.cdx.json"
+          if [[ "$SBOM_PATH" != "$expected_sbom_path" ]]; then
+            echo "::error::Unexpected sbom-path: '$SBOM_PATH' (expected '$expected_sbom_path')"
+            exit 1
+          fi
+
+          expected_cyclone_artifact_id=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name == "application.cdx.json" and .expired == false) | .id')
+          if [[ -z "$expected_cyclone_artifact_id" || "$CYCLONE_ARTIFACT_ID" != "$expected_cyclone_artifact_id" ]]; then
+            echo "::error::Unexpected cyclone-artifact-id: '$CYCLONE_ARTIFACT_ID' (expected '$expected_cyclone_artifact_id')"
+            exit 1
+          fi
