@@ -83,7 +83,7 @@ jobs:
         id: maven-build
         with:
           app-path: __tests__/maven-helloworld
-          java-version: "21"
+          java-version: "25"
       - name: Verify Maven build outputs
         shell: bash
         env:
