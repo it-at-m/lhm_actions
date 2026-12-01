@@ -58,7 +58,8 @@ runs:
         archive: false
 
     - name: Upload Trivy scan results to GitHub Security tab
-      if: ${{ always() && env.TEST_RUN != 'true' && hashFiles('trivy-results.sarif') != '' }}
+      # Skip the SARIF upload when running the action's test workflow.
+      if: ${{ always() hashFiles('trivy-results.sarif') != '' }} && !(job.workflow_repository == 'it-at-m/lhm_actions' && job.workflow_file_path == '.github/workflows/test-trivy.yml') &&
       uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         sarif_file: "trivy-results.sarif"
