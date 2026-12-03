@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: test-action-filter
-        uses: ./action-templates/actions/action-filter
+        uses: $/action-templates/actions/action-filter
         id: filter
         with:
           base: ${{ github.ref }}
