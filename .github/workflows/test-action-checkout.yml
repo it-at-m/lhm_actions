@@ -26,12 +26,7 @@ jobs:
     name: test-persist-credentials-default
     runs-on: ubuntu-latest
     steps:
-      - name: checkout-local-actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: ./action-templates/actions/action-checkout
+      - uses: $/action-templates/actions/action-checkout
       - name: persist-credentials-default
         run: |
           for file in "$RUNNER_TEMP"/git-credentials-*.config
