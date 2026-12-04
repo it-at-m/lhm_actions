@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read # for checkout
+  actions: read # for verifying the uploaded SBOM artifact
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -28,11 +29,90 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: checkout-local-actions
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./action-templates/actions/action-maven-build
+        id: maven-build
         with:
           app-path: __tests__/maven-helloworld
-          java-version: "21"
+      - name: Verify Maven build outputs
+        shell: bash
+        env:
+          ARTIFACT_NAME: ${{ steps.maven-build.outputs.artifact-name }}
+          EXPECTED_ARTIFACT_NAME: ${{ hashFiles('__tests__/maven-helloworld/pom.xml') }}
+          CYCLONE_ARTIFACT_ID: ${{ steps.maven-build.outputs.cyclone-artifact-id }}
+          SBOM_PATH: ${{ steps.maven-build.outputs.sbom-path }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -z "$EXPECTED_ARTIFACT_NAME" || "$ARTIFACT_NAME" != "$EXPECTED_ARTIFACT_NAME" ]]; then
+            echo "::error::Unexpected artifact-name: '$ARTIFACT_NAME' (expected '$EXPECTED_ARTIFACT_NAME')"
+            exit 1
+          fi
+
+          expected_sbom_path="__tests__/maven-helloworld/target/classes/META-INF/sbom/application.cdx.json"
+          if [[ "$SBOM_PATH" != "$expected_sbom_path" ]]; then
+            echo "::error::Unexpected sbom-path: '$SBOM_PATH' (expected '$expected_sbom_path')"
+            exit 1
+          fi
+
+          if [[ -z "$CYCLONE_ARTIFACT_ID" ]] || ! gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" |
+            jq -e --arg id "$CYCLONE_ARTIFACT_ID" '
+              any(.[] | .artifacts[];
+                (.id | tostring) == $id
+                and .name == "application.cdx.json"
+                and .expired == false
+              )
+            ' > /dev/null; then
+            echo "::error::SBOM artifact '$CYCLONE_ARTIFACT_ID' not found in this workflow run"
+            exit 1
+          fi
+  test-action-maven-build-with-input-java-version:
+    if: (github.event_name == 'push' || github.event_name == 'pull_request' || github.event.review.state == 'approved')
+    name: test-action-maven-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout-local-actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./action-templates/actions/action-maven-build
+        id: maven-build
+        with:
+          app-path: __tests__/maven-helloworld
+          java-version: "25"
+      - name: Verify Maven build outputs
+        shell: bash
+        env:
+          ARTIFACT_NAME: ${{ steps.maven-build.outputs.artifact-name }}
+          EXPECTED_ARTIFACT_NAME: ${{ hashFiles('__tests__/maven-helloworld/pom.xml') }}
+          CYCLONE_ARTIFACT_ID: ${{ steps.maven-build.outputs.cyclone-artifact-id }}
+          SBOM_PATH: ${{ steps.maven-build.outputs.sbom-path }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -z "$EXPECTED_ARTIFACT_NAME" || "$ARTIFACT_NAME" != "$EXPECTED_ARTIFACT_NAME" ]]; then
+            echo "::error::Unexpected artifact-name: '$ARTIFACT_NAME' (expected '$EXPECTED_ARTIFACT_NAME')"
+            exit 1
+          fi
+
+          expected_sbom_path="__tests__/maven-helloworld/target/classes/META-INF/sbom/application.cdx.json"
+          if [[ "$SBOM_PATH" != "$expected_sbom_path" ]]; then
+            echo "::error::Unexpected sbom-path: '$SBOM_PATH' (expected '$expected_sbom_path')"
+            exit 1
+          fi
+
+          if [[ -z "$CYCLONE_ARTIFACT_ID" ]] || ! gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" |
+            jq -e --arg id "$CYCLONE_ARTIFACT_ID" '
+              any(.[] | .artifacts[];
+                (.id | tostring) == $id
+                and .name == "application.cdx.json"
+                and .expired == false
+              )
+            ' > /dev/null; then
+            echo "::error::SBOM artifact '$CYCLONE_ARTIFACT_ID' not found in this workflow run"
+            exit 1
+          fi
