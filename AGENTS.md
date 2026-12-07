@@ -1,4 +1,4 @@
-e# Repository guidance
+# Repository guidance
 
 ## Repository layout
 
@@ -27,4 +27,4 @@ e# Repository guidance
 
 ## Releases
 
-Releases use semantic-release. The README specifies `fix:` for patch releases, `feat:` for minor releases, and `BREAKING CHANGE:` in the PR description body for major releases.
+Releases use semantic-release. The README.md specifies `fix:` for patch releases, `feat:` for minor releases, and `BREAKING CHANGE:` in the PR description body for major releases.
