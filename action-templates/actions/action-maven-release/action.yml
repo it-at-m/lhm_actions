@@ -121,20 +121,34 @@ runs:
 
         MVN_VERSION=$(mvn -f $APP_PATH/pom.xml $MAVEN_CLI_OPTS org.apache.maven.plugins:maven-help-plugin:3.5.2:evaluate -Dexpression=project.version -q -DforceStdout )
 
-        if [ -z $RELEASE_VERSION ]; then RELEASE="${MVN_VERSION/-SNAPSHOT/""}"; else RELEASE=$RELEASE_VERSION; fi
+        if [ -z "$RELEASE_VERSION" ]; then RELEASE="${MVN_VERSION/-SNAPSHOT/""}"; else RELEASE=$RELEASE_VERSION; fi
         echo $RELEASE
-        if [[ "$RELEASE_METHOD" != "major" && "$RELEASE_METHOD" != "minor"  && "$RELEASE_METHOD" != "patch" ]]; then
-          echo "wrong release method"
+        IFS="." read -r major minor patch <<< "$RELEASE"
+        if [ -z "$RELEASE_METHOD" ]; then RELEASE_METHOD="patch"; fi
+        case $RELEASE_METHOD in
+        major)
+          ((major++))
+          minor=0
+          patch=0
+        ;;
+        minor)
+          ((minor++))
+          patch=0
+        ;;
+        patch)
+        ;;
+        * )
+          echo "unknown RELEASE_METHOD: $RELEASE_METHOD"
           exit 1
-        fi
-        if [ "$RELEASE_METHOD" == "major" ]; then MAJOR=$(( $(echo $RELEASE | awk -F. '{print $1}') + 1 )); else MAJOR=$(echo $RELEASE | awk -F. '{print $1}'); fi
-        if [ "$RELEASE_METHOD" == "major" ]; then MINOR=0; elif [ "$RELEASE_METHOD" == "minor" ]; then MINOR=$(( $(echo $RELEASE | awk -F. '{print $2}' ) + 1 )); else MINOR=$(echo $RELEASE | awk -F. '{print $2}' ); fi
-        if [ "$RELEASE_METHOD" != "major" ] && [ "$RELEASE_METHOD" != "minor" ]; then PATCH=$(( $(echo $RELEASE | awk -F. '{print $3}') + 1 )); else PATCH=0; fi
+        esac
+        RELEASE=$major.$minor.$patch
+        echo "FINAL_RELEASE_VERSION=$RELEASE" >> "$GITHUB_OUTPUT"
+
         if [[ -z "$DEVELOPMENT_VERSION" ]]; then
-           DEVELOPMENT_VERSION=$(echo $MAJOR.$MINOR.$PATCH-SNAPSHOT)
+          ((patch++))
+          DEVELOPMENT_VERSION="$major"."$minor"."$patch"-SNAPSHOT
         fi
-        echo FINAL_RELEASE_VERSION=$RELEASE >> $GITHUB_OUTPUT
-        echo "DEVELOPMENT_VERSION=$DEVELOPMENT_VERSION" >> $GITHUB_OUTPUT
+        echo "DEVELOPMENT_VERSION=$DEVELOPMENT_VERSION" >> "$GITHUB_OUTPUT"
 
         # prepare the maven arguments
         MAVEN_ARGS="-DpushChanges=$USE_PR -DremoteTagging=false -DlocalCheckout=true"
