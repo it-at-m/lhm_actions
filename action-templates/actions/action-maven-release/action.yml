@@ -142,7 +142,7 @@ runs:
         esac
         RELEASE=$major.$minor.$patch
         echo "FINAL_RELEASE_VERSION=$RELEASE" >> "$GITHUB_OUTPUT"
-        
+
         if [[ -z "$DEVELOPMENT_VERSION" ]]; then
           ((patch++))
           DEVELOPMENT_VERSION="$major"."$minor"."$patch"-SNAPSHOT
