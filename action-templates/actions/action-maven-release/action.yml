@@ -124,6 +124,7 @@ runs:
         if [ -z "$RELEASE_VERSION" ]; then RELEASE="${MVN_VERSION/-SNAPSHOT/""}"; else RELEASE=$RELEASE_VERSION; fi
         echo $RELEASE
         IFS="." read -r major minor patch <<< "$RELEASE"
+        if [ -z "$RELEASE_METHOD" ]; then RELEASE_METHOD="patch"; fi
         case $RELEASE_METHOD in
         major)
           ((major++))

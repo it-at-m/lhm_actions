@@ -3,6 +3,7 @@
 releaseVersion(){
   if [ -z "$RELEASE_VERSION" ]; then RELEASE="${MVN_VERSION/-SNAPSHOT/""}"; else RELEASE=$RELEASE_VERSION; fi
   IFS="." read -r major minor patch <<< "$RELEASE"
+  if [ -z "$RELEASE_METHOD" ]; then RELEASE_METHOD="patch"; fi
   case $RELEASE_METHOD in
   major)
     ((major++))
@@ -20,7 +21,7 @@ releaseVersion(){
     exit 1
   esac
   RELEASE=$major.$minor.$patch
-  echo FINAL_RELEASE_VERSION=$RELEASE >> $GITHUB_OUTPUT
+#  echo FINAL_RELEASE_VERSION=$RELEASE >> $GITHUB_OUTPUT
 }
 
 nextVersion(){
@@ -32,7 +33,7 @@ nextVersion(){
 }
 
 #export RELEASE_VERSION=2.0.0;
-export RELEASE_METHOD=patch
+#export RELEASE_METHOD=patch
 export MVN_VERSION=1.2.3-SNAPSHOT
 
 RELEASE=${MVN_VERSION/-SNAPSHOT/}

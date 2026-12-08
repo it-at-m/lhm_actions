@@ -435,9 +435,9 @@ Action to create a Maven release. By default deploy to Maven Central is skipped.
 | :----- | :------- | :----- | :------ |
 | `java-version` | Java version to use for the build. If not set extract the version from the `pom.xml` on the attribute `java.version`. | n/a | False |
 | `app-path` | Path to pom.xml file of the project | n/a | True |
-| `release-method` | If releaseVersion is empty, the release version is taken from pom.xml without -SNAPSHOT. release-method calculates the next snapshot version: patch, minor, or major. Deprecated: If developmentVersion is set, it overrides the calculated snapshot version. | <span v-pre>`patch`</span> | False |
-| `releaseVersion` | Version to be released. The value is calculated if release-method is set | "" | False |
-| `developmentVersion` | Deprecated: Next version with snapshot | "" | False |
+| `release-method` | If releaseVersion is empty, the release version is taken from pom.xml without -SNAPSHOT. release-method calculates the release version: patch, minor, or major. | <span v-pre>`patch`</span> | False |
+| `releaseVersion` | Version to be released. The value is calculated if not set. Deprecated: releaseVersion should be generated | "" | False |
+| `developmentVersion` | Deprecated: Next SNAPSHOT-version | "" | False |
 | `skipDeployment` | Deprecated: Use mavenDArgsInput instead. Skip deployment to Maven Central | <span v-pre>`true`</span> | False |
 | `use-pr` | Use PR for version bump instead of direct push | <span v-pre>`false`</span> | False |
 | `mavenDArgsInput` | Additional maven arguments. Example (skip unit tests, skip deployment) | "" | False |
@@ -448,19 +448,22 @@ Action to create a Maven release. By default deploy to Maven Central is skipped.
 
 | Outputs | Description |
 | :----- | :------- |
+| `java-version` | java version from pom |
 | `MVN_ARTIFACT_ID` | Artifact name from pom |
 | `artifact-name` | Name of the artifact upload |
-| `release-version` | Calculated release version |
+| `FINAL_RELEASE_VERSION` | Calculated release version |
+| `DEVELOPMENT_VERSION` | Calculated development version |
 
 Executes the following steps:
 
 1. Checkout repository
 2. Extract Java Version from pom.xml
 3. Set up JDK
-4. Execute Maven release and deploy it to Maven Central
-5. Set output variable $GITHUB_OUTPUT
-6. Upload artifact
-7. Push changes to release branch and create pull request
+4. calculate release- and development-version
+5. Execute Maven release and deploy it to Maven Central
+6. Set output variable $GITHUB_OUTPUT
+7. Upload artifact
+8. Push changes to release branch and create pull request
 
 <!-- prettier-ignore-end -->
 <!-- markdownlint-enable -->
