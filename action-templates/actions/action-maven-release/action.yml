@@ -127,13 +127,17 @@ runs:
         if [ -z "$RELEASE_METHOD" ]; then RELEASE_METHOD="patch"; fi
         case $RELEASE_METHOD in
         major)
+          if [[ $minor != 0 || $patch != 0 ]]; then
           ((major++))
           minor=0
           patch=0
+          fi
         ;;
         minor)
+          if [[ $patch != 0 ]]; then
           ((minor++))
           patch=0
+          fi
         ;;
         patch)
         ;;

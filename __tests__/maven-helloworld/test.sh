@@ -6,13 +6,17 @@ releaseVersion(){
   if [ -z "$RELEASE_METHOD" ]; then RELEASE_METHOD="patch"; fi
   case $RELEASE_METHOD in
   major)
+    if [[ $minor != 0 || $patch != 0 ]]; then
     ((major++))
     minor=0
     patch=0
+    fi
     ;;
   minor)
+    if [[ $patch != 0 ]]; then
     ((minor++))
     patch=0
+    fi
     ;;
   patch)
     ;;
@@ -25,7 +29,7 @@ releaseVersion(){
 }
 
 nextVersion(){
-  if [[ -z "$DEVELOPMENT_VERSION" ]]; then
+  if [ -z "$DEVELOPMENT_VERSION" ]; then
     ((patch++))
     DEVELOPMENT_VERSION="$major"."$minor"."$patch"-SNAPSHOT
   fi
@@ -33,8 +37,8 @@ nextVersion(){
 }
 
 #export RELEASE_VERSION=2.0.0;
-#export RELEASE_METHOD=patch
-export MVN_VERSION=1.2.3-SNAPSHOT
+export RELEASE_METHOD=minor
+export MVN_VERSION=1.0.1-SNAPSHOT
 
 RELEASE=${MVN_VERSION/-SNAPSHOT/}
 echo "release from MVN_VERSION/-SNAPSHOT/: $RELEASE"
