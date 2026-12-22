@@ -2,7 +2,10 @@
 
 releaseVersion(){
   if [ -z "$RELEASE_VERSION" ]; then RELEASE="${MVN_VERSION/-SNAPSHOT/""}"; else RELEASE=$RELEASE_VERSION; fi
-  IFS="." read -r major minor patch <<< "$RELEASE"
+  major="${RELEASE%%.*}"
+  rest="${RELEASE#*.}"
+  minor="${rest%%.*}"
+  patch="${rest#*.}"
   if [ -z "$RELEASE_METHOD" ]; then RELEASE_METHOD="patch"; fi
   case $RELEASE_METHOD in
   major)
@@ -37,8 +40,8 @@ nextVersion(){
 }
 
 #export RELEASE_VERSION=2.0.0;
-export RELEASE_METHOD=minor
-export MVN_VERSION=1.0.1-SNAPSHOT
+export RELEASE_METHOD=major
+export MVN_VERSION=1.0.0-SNAPSHOT
 
 RELEASE=${MVN_VERSION/-SNAPSHOT/}
 echo "release from MVN_VERSION/-SNAPSHOT/: $RELEASE"
