@@ -27,13 +27,8 @@ jobs:
       pull-requests: write # to be able to comment on released pull requests
       id-token: write # to enable use of OIDC for npm provenance
     steps:
-      - name: checkout-local-actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - name: npm-release
-        uses: ./action-templates/actions/action-npm-release
+        uses: $/action-templates/actions/action-npm-release
         with:
           app-path: ${{ env.app-path }}
           releaseVersion: ${{ env.release-version }}
