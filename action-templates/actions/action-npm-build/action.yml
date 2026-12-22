@@ -62,7 +62,7 @@ runs:
     - name: Run build
       env:
         APP_PATH: ${{inputs.app-path}}
-      run: npm run  --prefix ./$APP_PATH build
+      run: npm run  --prefix "./$APP_PATH" build
       shell: bash
     - id: artifact-name
       name: Sets output variable $GITHUB_OUTPUT
