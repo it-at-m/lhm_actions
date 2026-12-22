@@ -9,4 +9,4 @@ runs:
       with:
         persist-credentials: false
     - name: Run actionlint on your workflow files
-      uses: devops-actions/actionlint@ec02b36684b2f574f1d219ad0a43b082e46bf3e4 # v0.1.13
+      uses: devops-actions/actionlint@1127887bc5b38beddaafc906b5f293430ef6d255 # v2.0.1
