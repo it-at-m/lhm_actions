@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: npm-build
-        uses: ./action-templates/actions/action-npm-build
+        uses: $/action-templates/actions/action-npm-build
         with:
           node-version: ${{ env.node-version }}
           app-path: ${{ env.app-path }}

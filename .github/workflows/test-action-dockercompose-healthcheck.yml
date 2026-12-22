@@ -22,12 +22,7 @@ jobs:
     name: test-dockercompose-healthcheck
     runs-on: ubuntu-latest
     steps:
-      - name: checkout-local-actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - name: dockercompose-healthcheck
-        uses: ./action-templates/actions/action-dockercompose-healthcheck
+        uses: $/action-templates/actions/action-dockercompose-healthcheck
         with:
           compose-file-path: "__tests__"

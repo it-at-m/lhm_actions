@@ -29,16 +29,11 @@ jobs:
     name: test-create-release
     runs-on: ubuntu-latest
     steps:
-      - name: checkout-local-actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: action-templates/actions
       - name: create-release
-        uses: ./action-templates/actions/action-create-github-release
+        uses: $/action-templates/actions/action-create-github-release
         with:
           artifact-name: artifact
           artifact-path: artifact.zip

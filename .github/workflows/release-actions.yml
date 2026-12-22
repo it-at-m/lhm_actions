@@ -31,6 +31,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          npm install -g semantic-release
-          npm install -g @semantic-release/exec
+          npm --prefix ./.github/semantic-release ci
           npx semantic-release

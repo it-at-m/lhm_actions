@@ -27,13 +27,8 @@ jobs:
       contents: write # to be able to publish a GitHub release
       pull-requests: write # to be able to comment on released pull requests
     steps:
-      - name: checkout-local-actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - name: maven-release
-        uses: ./action-templates/actions/action-maven-release
+        uses: $/action-templates/actions/action-maven-release
         with:
           app-path: ${{ env.app-path }}
           release-method: ${{ env.release-method}}
