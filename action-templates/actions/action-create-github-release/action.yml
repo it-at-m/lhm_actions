@@ -48,6 +48,6 @@ runs:
         if [ "$IS_PRERELEASE" == "true" ]; then ARGS+=(--prerelease); fi
         if [ "$GEN_NOTES" == "true" ]; then ARGS+=(--generate-notes); fi
 
-        gh release create "$TAG_NAME" $ARTIFACT_PATH \
+        gh release create "$TAG_NAME" "$ARTIFACT_PATH" \
           --target "${{ github.sha }}" \
           "${ARGS[@]}"
