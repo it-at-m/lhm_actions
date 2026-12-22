@@ -47,7 +47,7 @@ runs:
         BUILD_CMD: ${{ inputs.build-cmd }}
         NPM_CI_PARAMETER: ${{ inputs.npm-ci-parameter }}
       run: |
-        npm --prefix "$DOCS_PATH" ci $NPM_CI_PARAMETER
+        npm --prefix "$DOCS_PATH" ci "$NPM_CI_PARAMETER"
         npm --prefix "$DOCS_PATH" run  lint
         npm --prefix "$DOCS_PATH" run "$BUILD_CMD"
     - name: Uploads the build output as an artifact. The uploaded artifact can be used to deploy the docs to a web page.
