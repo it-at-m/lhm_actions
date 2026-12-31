@@ -4,14 +4,14 @@
 
 We use GitHub Actions to build our software. The costs are minimal because we use free and public repositories.
 
-We designed templates to use GitHub Actions. The GitHub Action needs permission on the repository, for example, to create a release or push a tag. Here you can use automatic token authentication from GitHub.
-Therefore, you can use the access token via <span v-pre>`${{ secrets.GITHUB_TOKEN }}`</span>. In contrast to the .gitlab-ci.yml, you can create more workflow files which are independent of each other. The it@M-Templates are flexibly designed to suit your project’s needs. You can create reusable actions for single steps.
+We provide [reusable actions](./actions.md) for individual steps in GitHub Actions workflows. A workflow needs permissions on the repository, for example, to create a release or push a tag. It can use GitHub's automatic token authentication via <span v-pre>`${{ secrets.GITHUB_TOKEN }}`</span>.
 
-The templates can be activated under the "Actions" tab with the "New workflow" button. In the software catalog, the templates can be found under the category "By it@m". Here is a [direct link to our workflow templates](https://github.com/it-at-m/refarch-templates/tree/main/.github/workflows)
+Example workflows using these actions are maintained in [it-at-m/refarch-templates](https://github.com/it-at-m/refarch-templates/tree/main/.github/workflows). To use a workflow, copy its YAML file into your project's `.github/workflows/` directory. Adapt the triggers, permissions, application paths and change-detection filters to your project, and configure any required secrets before running it.
 
 - **build**: Executes `mvn install` for Maven projects or `npm run build` for Node.js projects. It selects a free version of OpenJDK and Node.js based on the presence of a pom.xml or package.json in the folder.
-  Specify your subfolders if needed. After the source code is built, a `docker build` is executed, and the resulting Docker image is pushed to GitHub’s internal registry with the tag `latest`. Ensure that the Dockerfile is available in the folder.
-- **release-maven**: This manual workflow requires you to navigate to the `actions` tab on the left and start the `maven-release` workflow using the `Run workflow` button at the top of the table. You can then select the desired version in the x.y.z format, followed by the corresponding SNAPSHOT-x.y.z. Manual configuration of write rights is not required.
+  Configure the application subfolders and change-detection filters for your project. On the `main` branch, a Docker image is built and pushed to GitHub's container registry with the tag `dev` if the application folder contains a Dockerfile.
+- **release-maven**: Start the `release-maven` workflow from the `Actions` tab using `Run workflow`. Select the application path and a version increment (`patch`, `minor` or `major`) for the next snapshot development version. The release version defaults to the version in `pom.xml` without `-SNAPSHOT`, but can be overridden with an explicit release version.
+  The workflow declares the required repository permissions; publishing to Maven Central also requires the credentials described below.
   For the maven-release to work, reference the pom.xml as follows. Replace the placeholder variables with the actual values when pushing your artifact to Maven Central.
 
 ```xml
@@ -22,7 +22,7 @@ The templates can be activated under the "Actions" tab with the "New workflow" b
   </scm>
 ```
 
-- **release-npm**: This manual workflow is similar to Maven-Release, but for Node.js projects. It allows you to select the desired version, after which an npm release is performed and a Docker image is created.
+- **release-npm**: This manual workflow releases Node.js projects. Select the application path and a version increment (`patch`, `minor` or `major`). It prepares a release, builds the application and Docker image, and creates a GitHub Release. To publish to npmjs, enable the commented-out publishing step and configure publishing as described below.
 - **codeql**: Workflow for advanced CodeQL setup used for scanning Java/JavaScript/TypeScript/Vue/Python based source files
 - **deploy-docs**: This action publishes VitePress-generated documentation as GitHub Pages.
 - **pr-labeler**: This action labels prs.
